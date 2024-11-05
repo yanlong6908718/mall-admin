@@ -54,7 +54,7 @@ function resetQuery() {
   state.queryParams = {
     pageNum: 1,
     pageSize: 10,
-    name: undefined,
+    keywords: undefined,
     categoryId: undefined,
   };
   handleQuery();
@@ -114,7 +114,7 @@ onMounted(() => {
       <el-form ref="queryFormRef" :model="queryParams" :inline="true">
         <el-form-item label="关键字">
           <el-input
-            v-model="queryParams.name"
+            v-model="queryParams.keywords"
             placeholder="商品名称"
             clearable
           />

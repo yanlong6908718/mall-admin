@@ -2,7 +2,7 @@
  * 商品查询参数类型声明
  */
 export interface GoodsQuery extends PageQuery {
-  name?: string;
+  keywords?: string;
   categoryId?: number;
 }
 
