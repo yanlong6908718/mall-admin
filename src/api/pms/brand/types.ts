@@ -2,7 +2,7 @@
  * 品牌查询参数类型声明
  */
 export interface BrandQuery extends PageQuery {
-  name?: string;
+  keywords?: string;
 }
 
 /**

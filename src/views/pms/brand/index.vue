@@ -162,7 +162,7 @@ onMounted(() => {
       </el-form-item>
 
       <el-form-item prop="name">
-        <el-input v-model="queryParams.name" placeholder="品牌名称" />
+        <el-input v-model="queryParams.keywords" placeholder="品牌名称" />
       </el-form-item>
 
       <el-form-item>
