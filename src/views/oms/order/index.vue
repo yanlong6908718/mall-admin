@@ -6,6 +6,8 @@ defineOptions({
 });
 
 import { getOrderPage, getOrderDetail } from "@/api/oms/order";
+import { ref, reactive, toRefs, onMounted } from "vue";
+import { dayjs, ElForm } from "element-plus";
 import { Order, OrderQuery } from "@/api/oms/order/types";
 
 const queryFormRef = ref(ElForm);
@@ -70,6 +72,14 @@ const state = reactive({
       couponPrice: undefined,
       freightPrice: undefined,
       orderPrice: undefined,
+      orderSn: "", // 添加 orderSn 字段
+      memberId: "", // 添加 memberId 字段
+      source: 0, // 添加 source 字段
+      status: 0, // 添加 status 字段
+      totalAmount: 0, // 添加 totalAmount 字段
+      paymentAmount: 0, // 添加 payAmount 字段
+      paymentMethod: 0, // 添加 paymentMethod 字段
+      createTime: "", // 添加 createTime 字段
     },
     member: {},
     orderItems: [],
@@ -97,9 +107,33 @@ function resetQuery() {
 
 function viewDetail(row: any) {
   state.dialog.visible = true;
-  getOrderDetail(row.id).then((response: any) => {
-    state.orderDetail = response.data;
-  });
+  getOrderDetail(row.id)
+    .then((response: any) => {
+      if (response.data && typeof response.data === "object") {
+        state.orderDetail = {
+          ...state.orderDetail,
+          ...response.data,
+          order: {
+            ...state.orderDetail.order,
+            ...(response.data.order || {}),
+            createTime: dayjs(response.data.order.createTime).format(
+              "YYYY/MM/DD HH:mm:ss"
+            ),
+          },
+          member: response.data.member || {},
+          orderItems: response.data.orderItems || [],
+        };
+      } else {
+        // 如果 API 返回无效数据，保持当前状态不变或设置默认值
+        console.error(
+          "Invalid data received from getOrderDetail:",
+          response.data
+        );
+      }
+    })
+    .catch((error: any) => {
+      console.error("Error fetching order detail:", error);
+    });
 }
 
 onMounted(() => {
@@ -224,5 +258,60 @@ onMounted(() => {
       :total="total"
       @pagination="handleQuery"
     />
+    <!-- 订单详情弹窗 -->
+    <el-dialog
+      v-model="state.dialog.visible"
+      :title="state.dialog.title"
+      width="80%"
+      destroy-on-close
+    >
+      <div>
+        <h3>订单信息</h3>
+        <el-descriptions :column="2" border>
+          <el-descriptions-item label="订单编号">{{
+            state.orderDetail.order.orderSn
+          }}</el-descriptions-item>
+          <el-descriptions-item label="会员ID">{{
+            state.orderDetail.order.memberId
+          }}</el-descriptions-item>
+          <el-descriptions-item label="订单来源">{{
+            orderSourceMap[state.orderDetail.order.source] || "未知来源"
+          }}</el-descriptions-item>
+          <el-descriptions-item label="订单状态">{{
+            orderStatusMap[state.orderDetail.order.status] || "未知状态"
+          }}</el-descriptions-item>
+          <el-descriptions-item label="订单金额">{{
+            state.orderDetail.order.totalAmount
+          }}</el-descriptions-item>
+          <el-descriptions-item label="支付金额">{{
+            state.orderDetail.order.paymentAmount
+          }}</el-descriptions-item>
+          <el-descriptions-item label="支付方式">{{
+            payTypeMap[state.orderDetail.order.paymentMethod] || "未知"
+          }}</el-descriptions-item>
+          <el-descriptions-item label="创建时间">{{
+            state.orderDetail.order.createTime
+          }}</el-descriptions-item>
+        </el-descriptions>
+
+        <h3>订单商品</h3>
+        <el-table :data="state.orderDetail.orderItems" border>
+          <el-table-column label="序号" type="index" width="100" />
+          <el-table-column label="商品编号" align="center" prop="skuSn" />
+          <el-table-column label="商品规格" align="center" prop="skuName" />
+          <el-table-column label="图片" prop="picUrl">
+            <template #default="scope">
+              <img :src="scope.row.picUrl" width="40" />
+            </template>
+          </el-table-column>
+          <el-table-column align="center" label="单价" prop="price">
+            <template #default="scope">{{ scope.row.price }}</template>
+          </el-table-column>
+          <el-table-column align="center" label="数量" prop="quantity">
+            <template #default="scope">{{ scope.row.quantity }}</template>
+          </el-table-column>
+        </el-table>
+      </div>
+    </el-dialog>
   </div>
 </template>

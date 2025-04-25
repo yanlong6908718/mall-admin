@@ -4,6 +4,7 @@
 export interface OrderQuery extends PageQuery {
   orderSn: string | undefined;
   status: number | undefined;
+  memberId: string | undefined;
 }
 
 /**
@@ -14,12 +15,12 @@ export interface Order {
   orderSn: string;
   totalAmount: string;
   payAmount: string;
-  payType: number;
+  paymentMethod: number;
   status: number;
   totalQuantity: number;
   createTime: string;
   memberId: string;
-  sourceType: number;
+  source: number;
   orderItems: OrderItem[];
 }
 export interface OrderItem {
@@ -28,8 +29,10 @@ export interface OrderItem {
   skuId: string;
   skuName: string;
   picUrl: string;
+  skuSn: string;
   price: string;
   count: number;
+  memberId: string;
   totalAmount: number;
 }
 
